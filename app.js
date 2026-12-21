@@ -300,6 +300,8 @@ $('#copy').addEventListener('click', async () => {
   setTimeout(() => { $('#copy').textContent = 'Copy' }, 1500)
 })
 
+$('#help').addEventListener('click', () => $('#helpBox').showModal())
+
 // --- start ---
 
 // Shared diagrams open read-only. "Edit a copy" turns it into your own local

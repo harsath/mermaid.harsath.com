@@ -113,6 +113,20 @@
       max-height: 40%; overflow: auto;
     }
 
+    #helpBox {
+      width: min(640px, calc(100vw - 32px)); padding: 20px 24px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); color: var(--text);
+    }
+    #helpBox::backdrop { background: rgba(29, 29, 27, .4); }
+    #helpBox h2 { font-size: 17px; margin: 0 0 8px; }
+    #helpBox p { margin: 12px 0 6px; }
+    #helpBox pre, #helpBox code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+    #helpBox pre {
+      margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    #helpBox form { margin-top: 16px; text-align: right; }
+
     @media (max-width: 760px) {
       main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
       .editor { border-bottom: 1px solid var(--border); }
@@ -148,7 +162,19 @@
       <label for="days">days</label>
       <button id="share">Get link</button>
     </div>
+    <button class="ghost" id="help">Help</button>
   </header>
+
+  <dialog id="helpBox" closedby="any" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Share from the command line</h2>
+    <p>Upload a file with curl and get a link back:</p>
+    <pre>curl -F f=@mer.txt -F days=30 https://vakzpjtoqvzxmilqnbwr.supabase.co/functions/v1/mermaid</pre>
+    <p><code>days</code> is 1 to 180, or 7 if you leave it out. Use <code>f=@-</code> to read from stdin. Files can be up to 100 KB.</p>
+    <p>For a shorter command, add this to your <code>~/.zshrc</code> or <code>~/.bashrc</code>:</p>
+    <pre>mer() { curl -sS -F "f=@$1" -F "days=${2:-7}" https://vakzpjtoqvzxmilqnbwr.supabase.co/functions/v1/mermaid; }</pre>
+    <p>Then, in a new terminal, run <code>mer mer.txt</code> or <code>mer mer.txt 30</code>.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
 
   <div class="bar" id="shareBar" hidden>
     <input id="shareLink" readonly aria-label="Share link" />
