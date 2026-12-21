@@ -45,6 +45,10 @@
     button.ghost { background: transparent; color: var(--text); padding: 7px 8px; text-decoration: underline; text-underline-offset: 3px; }
     button.ghost:hover { background: var(--soft); }
     select { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 8px; }
+    #days {
+      font: inherit; font-size: 14px; font-weight: 500; width: 64px; padding: 6px 8px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
     :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
     .bar {
@@ -140,12 +144,8 @@
     </div>
     <div class="group" id="shareGroup">
       <label for="days">Share for</label>
-      <select id="days">
-        <option value="3">3 days</option>
-        <option value="7" selected>1 week</option>
-        <option value="30">1 month</option>
-        <option value="180">6 months</option>
-      </select>
+      <input id="days" type="number" min="1" max="180" value="7" required />
+      <label for="days">days</label>
       <button id="share">Get link</button>
     </div>
   </header>

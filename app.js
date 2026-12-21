@@ -1,8 +1,6 @@
 // mermaid.harsath.com: mermaid editor with live preview, export and expiring share links.
-// Rendering and export happen in the browser. Supabase only stores shared diagrams,
-// encrypted (crypto.js); see supabase/migrations/ for the server side.
-
-import * as C from './crypto.js'
+// Rendering and export happen in the browser. Supabase only stores shared diagrams;
+// see supabase/ for the server side.
 
 const SUPABASE_URL = 'https://vakzpjtoqvzxmilqnbwr.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_gQ7JlF6hbkTQjoRsAIL8rQ_32rs1xdC' // publishable: safe in the client
@@ -278,17 +276,15 @@ async function rpc(name, args) {
 const fmtDate = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
 $('#share').addEventListener('click', async () => {
+  if (!$('#days').reportValidity()) return // not a whole number from 1 to 180
   const btn = $('#share')
   const days = Number($('#days').value)
   btn.disabled = true
   showMsg('')
   try {
-    if (new TextEncoder().encode(editor.value).length > 100_000) throw new Error('diagram is over 100 KB')
-    const secret = C.newSecret()
-    const { id, key } = await C.deriveShare(secret)
-    const expires = await rpc('create_share', { p_id: id, p_data: await C.encryptText(key, editor.value), p_days: days })
-    $('#shareLink').value = `${location.origin}${location.pathname}#${secret}`
-    $('#shareNote').textContent = `Expires ${fmtDate(expires)}`
+    const id = await rpc('create_share', { p_code: editor.value, p_days: days })
+    $('#shareLink').value = `${location.origin}${location.pathname}#${id}`
+    $('#shareNote').textContent = `Expires ${fmtDate(Date.now() + days * 86_400_000)}`
     $('#shareBar').hidden = false
     $('#shareLink').select()
   } catch (e) {
@@ -319,24 +315,23 @@ $('#fork').addEventListener('click', () => {
   if (mine && mine !== SAMPLE && mine !== editor.value &&
       !confirm('Your copy replaces the diagram you were working on. Continue?')) return
   draft.set(editor.value)
-  history.replaceState(null, '', location.pathname) // drop the secret from the URL
+  history.replaceState(null, '', location.pathname) // drop the share id from the URL
   setViewing(false)
   $('#shareBar').hidden = true
   editor.focus()
 })
 
-// #<secret> opens a shared diagram.
-const secret = location.hash.match(/^#([A-Za-z0-9_-]{22})$/)?.[1] ?? null
+// #<id> opens a shared diagram.
+const id = location.hash.slice(1)
 addEventListener('hashchange', () => location.reload())
 
 let shared = null
-if (secret) {
+if (id) {
   editor.readOnly = true // until we know what to show
   try {
-    const { id, key } = await C.deriveShare(secret)
     const [row] = await rpc('get_share', { p_id: id })
     if (!row) throw new Error('This link has expired or never existed.')
-    try { shared = await C.decryptText(key, row.data) } catch { throw new Error('This link is damaged or incomplete.') }
+    shared = row.code
     $('#sharedNote').textContent = `Shared diagram, read-only · expires ${fmtDate(row.expires_at)}.`
   } catch (e) {
     showMsg(`${e.message} Showing your own diagram instead.`)
